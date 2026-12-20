@@ -26,3 +26,10 @@ func writeFile(path string, content string) error {
 	}
 	return nil
 }
+
+func removeProject(path string) error {
+	if err := os.RemoveAll(path); err != nil {
+		return fmt.Errorf("failed to remove project directory %s: %w", path, err)
+	}
+	return nil
+}

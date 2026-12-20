@@ -1,11 +1,12 @@
 package main
 
 import (
+	"errors"
 	"fmt"
 	"path/filepath"
 )
 
-func Generate(cfg ProjectConfig) error {
+func Generate(cfg ProjectConfig) (err error) {
 	if err := cfg.Validate(); err != nil {
 		return fmt.Errorf("failed to generate project: %w", err)
 	}
@@ -17,6 +18,14 @@ func Generate(cfg ProjectConfig) error {
 	if err := createProjectDir(projectPath); err != nil {
 		return err
 	}
+
+	defer func() {
+		if err != nil {
+			if rollbackErr := removeProject(projectPath); rollbackErr != nil {
+				err = errors.Join(err, rollbackErr)
+			}
+		}
+	}()
 
 	backendApp := filepath.Join(projectPath, "backend", "app")
 
