@@ -1,0 +1,82 @@
+package main
+
+import (
+	"errors"
+	"fmt"
+	"regexp"
+	"slices"
+)
+
+type ProjectConfig struct {
+	Name      string
+	Language  string
+	Framework string
+	Port      int
+	Docker    bool
+	NixOS     bool
+	Addons    []string
+}
+
+func (cfg *ProjectConfig) Validate() error {
+	if cfg.Name == "" {
+		return errors.New("project name is required")
+	}
+	matched, err := regexp.MatchString(
+		`^[a-zA-Z0-9_-]+$`,
+		cfg.Name,
+	)
+	if err != nil {
+		return fmt.Errorf("failed to validate project name: %w", err)
+	}
+	if !matched {
+		return fmt.Errorf("invalid project name: %s", cfg.Name)
+	}
+	if cfg.Language == "" {
+		return errors.New("language is required")
+	}
+	if cfg.Framework == "" {
+		return errors.New("framework is required")
+	}
+	if _, ok := supportedFrameworks[cfg.Language]; !ok {
+		return fmt.Errorf("unsupported language: %s", cfg.Language)
+	}
+	if !isFrameworkSupported(cfg.Language, cfg.Framework) {
+		return fmt.Errorf("framework %s is not supported for %s", cfg.Framework, cfg.Language)
+	}
+	if cfg.Port < 1 || cfg.Port > 65535 {
+		return fmt.Errorf("invalid port: %d", cfg.Port)
+	}
+	seen := make(map[string]bool)
+	for _, addon := range cfg.Addons {
+		if addon == "" {
+			return errors.New("addon name cannot be empty")
+		}
+		if !slices.Contains(supportedAddons, addon) {
+			return fmt.Errorf("unsupported addon: %s", addon)
+		}
+		if seen[addon] {
+			return fmt.Errorf("duplicate addon: %s", addon)
+		}
+		seen[addon] = true
+	}
+	return nil
+}
+
+func (cfg *ProjectConfig) AddAddon(name string) error {
+	if !slices.Contains(supportedAddons, name) {
+		return fmt.Errorf("unsupported addon: %s", name)
+	}
+	if cfg.HasAddon(name) {
+		return nil
+	}
+	cfg.Addons = append(cfg.Addons, name)
+	return nil
+}
+
+func (cfg *ProjectConfig) HasAddon(name string) bool {
+	return slices.Contains(cfg.Addons, name)
+}
+
+func (cfg *ProjectConfig) GetPath() string {
+	return "./" + cfg.Name
+}

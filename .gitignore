@@ -1,0 +1,16 @@
+# Build artifacts
+/strata
+/strata.exe
+*.test
+*.out
+
+# Generated test projects
+/strata-demo/
+/strata-test/
+
+# Environment
+.env
+
+# IDE
+.idea/
+.vscode/
