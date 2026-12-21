@@ -4,6 +4,9 @@ import (
 	"bytes"
 	"embed"
 	"fmt"
+	"io/fs"
+	"path/filepath"
+	"strings"
 	"text/template"
 )
 
@@ -41,4 +44,29 @@ func generateFromTemplate(sourcePath string, destinationPath string, data any) e
 		return err
 	}
 	return writeFile(destinationPath, content)
+}
+
+func generateDirectory(sourceRoot string, destinationRoot string, data any) error {
+	return fs.WalkDir(templateFS, sourceRoot, func(path string, d fs.DirEntry, err error) error {
+		if err != nil {
+			return err
+		}
+		if path == sourceRoot {
+			return createDirectory(destinationRoot)
+		}
+		relPath := strings.TrimPrefix(path, sourceRoot+"/")
+		destPath := filepath.Join(destinationRoot, filepath.FromSlash(relPath))
+		if d.IsDir() {
+			return createDirectory(destPath)
+		}
+		if strings.HasSuffix(path, ".tmpl") {
+			destPath = strings.TrimSuffix(destPath, ".tmpl")
+			return generateFromTemplate(path, destPath, data)
+		}
+		content, err := templateFS.ReadFile(path)
+		if err != nil {
+			return fmt.Errorf("failed to read file %s: %w", path, err)
+		}
+		return writeFile(destPath, string(content))
+	})
 }

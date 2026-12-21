@@ -33,16 +33,10 @@ func Generate(cfg ProjectConfig) (err error) {
 		return err
 	}
 
-	readmePath := filepath.Join(projectPath, "README.md")
-	if err := generateFromTemplate(
-		"templates/README.md.tmpl", readmePath, cfg,
-	); err != nil {
-		return err
-	}
-
-	gitignorePath := filepath.Join(projectPath, ".gitignore")
-	if err := generateFromTemplate(
-		"templates/.gitignore.tmpl", gitignorePath, cfg,
+	if err := generateDirectory(
+		"templates/base",
+		projectPath,
+		cfg,
 	); err != nil {
 		return err
 	}
