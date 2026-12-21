@@ -36,3 +36,13 @@ func captureCommand(workDir string, name string, args ...string) (string, error)
 
 	return strings.TrimSpace(string(output)), nil
 }
+
+func findCommand(names ...string) (string, error) {
+	for _, name := range names {
+		path, err := exec.LookPath(name)
+		if err == nil {
+			return path, nil
+		}
+	}
+	return "", fmt.Errorf("none of the commands found: %v", names)
+}
