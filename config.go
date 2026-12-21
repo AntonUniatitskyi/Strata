@@ -7,6 +7,16 @@ import (
 	"slices"
 )
 
+type PythonConfig struct {
+	VenvName string
+}
+
+type DjangoConfig struct {
+	ModuleName string
+	Apps       []string
+	FlatLayout bool
+}
+
 type ProjectConfig struct {
 	Name      string
 	Language  string
@@ -15,6 +25,8 @@ type ProjectConfig struct {
 	Docker    bool
 	NixOS     bool
 	Addons    []string
+	Python    PythonConfig
+	Django    DjangoConfig
 }
 
 func (cfg *ProjectConfig) Validate() error {
@@ -58,6 +70,17 @@ func (cfg *ProjectConfig) Validate() error {
 			return fmt.Errorf("duplicate addon: %s", addon)
 		}
 		seen[addon] = true
+	}
+
+	if cfg.Language == "python" {
+		if err := cfg.Python.Validate(); err != nil {
+			return err
+		}
+		if cfg.Framework == "django" {
+			if err := cfg.Django.Validate(); err != nil {
+				return err
+			}
+		}
 	}
 	return nil
 }

@@ -46,3 +46,17 @@ func findCommand(names ...string) (string, error) {
 	}
 	return "", fmt.Errorf("none of the commands found: %v", names)
 }
+
+func captureStdout(workDir string, name string, args ...string) (string, error) {
+	cmd := exec.Command(name, args...)
+	cmd.Dir = workDir
+	cmd.Stderr = os.Stderr
+
+	output, err := cmd.Output()
+	if err != nil {
+		return strings.TrimSpace(string(output)),
+			fmt.Errorf("command %s failed: %w", name, err)
+	}
+
+	return strings.TrimSpace(string(output)), nil
+}

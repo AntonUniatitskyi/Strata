@@ -23,11 +23,19 @@ func main() {
 	cfg := ProjectConfig{
 		Name:      "strata-demo",
 		Language:  "python",
-		Framework: "fastapi",
+		Framework: "django",
 		Port:      8000,
 		Docker:    true,
 		NixOS:     env.IsNixOS,
 		Addons:    []string{"postgres", "redis"},
+		Python: PythonConfig{
+			VenvName: ".venv",
+		},
+		Django: DjangoConfig{
+			ModuleName: "core",
+			FlatLayout: true,
+			Apps:       []string{"users", "products", "orders"},
+		},
 	}
 
 	if err := Generate(cfg, env, registry); err != nil {
