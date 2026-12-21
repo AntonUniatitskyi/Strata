@@ -1,0 +1,10 @@
+{ pkgs ? import <nixpkgs> {} }:
+
+pkgs.mkShell {
+  name = "{{.Name}}";
+  buildInputs = [
+    {{range .NixPackages -}}
+    pkgs.{{.}}
+    {{end -}}
+  ];
+}

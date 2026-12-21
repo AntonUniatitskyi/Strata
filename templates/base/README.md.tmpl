@@ -1,0 +1,26 @@
+# {{.Name}}
+
+## Project information
+
+- Language: {{.Language}}
+- Framework: {{.Framework}}
+- Port: {{.Port}}
+
+{{if .Docker}}
+## Docker
+
+Docker support is enabled.
+{{end}}
+
+{{if .NixOS}}
+## Development environment
+
+NixOS support is enabled.
+{{end}}
+
+{{if .Addons}}
+## Addons
+{{range .Addons}}
+- {{.}}
+{{end}}
+{{end}}

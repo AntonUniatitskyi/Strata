@@ -34,22 +34,18 @@ func Generate(cfg ProjectConfig) (err error) {
 	}
 
 	readmePath := filepath.Join(projectPath, "README.md")
-	content := fmt.Sprintf(
-		"# %s\n\nLanguage: %s\nFramework: %s\n",
-		cfg.Name,
-		cfg.Language,
-		cfg.Framework,
-	)
-	if err := writeFile(readmePath, content); err != nil {
+	if err := generateFromTemplate(
+		"templates/README.md.tmpl", readmePath, cfg,
+	); err != nil {
 		return err
 	}
 
 	gitignorePath := filepath.Join(projectPath, ".gitignore")
-	gitignoreContent := ".env\n__pycache__/\n.venv/\n"
-	if err := writeFile(gitignorePath, gitignoreContent); err != nil {
+	if err := generateFromTemplate(
+		"templates/.gitignore.tmpl", gitignorePath, cfg,
+	); err != nil {
 		return err
 	}
-
 	fmt.Println("Project generated successfully")
 
 	return nil
