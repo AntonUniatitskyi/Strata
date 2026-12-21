@@ -2,27 +2,23 @@ package main
 
 import (
 	"fmt"
+	"os"
 )
 
 func main() {
-	env := DetectEnvironment()
+	registry := NewProviderRegistry()
 
-	fmt.Printf("OS: %s\n", env.OS)
-	fmt.Printf("Architecture: %s\n", env.Arch)
-	fmt.Printf("NixOS: %t\n", env.IsNixOS)
-	fmt.Printf("Has Nix: %t\n", env.HasNix)
-	fmt.Printf("In Nix Shell: %t\n", env.InNixShell)
-
-	fmt.Println("\nDetected tools:")
-
-	for name, tool := range env.Tools {
-		fmt.Printf("\n%s:\n", name)
-		fmt.Printf("  Available: %t\n", tool.Available)
-		fmt.Printf("  Path: %s\n", tool.Path)
-		fmt.Printf("  Version: %s\n", tool.Version)
+	if err := registry.Register(DjangoProvider{}); err != nil {
+		fmt.Fprintln(os.Stderr, err)
+		os.Exit(1)
 	}
 
-	fmt.Println("\n--- Project generation ---")
+	if err := registry.Register(FastAPIProvider{}); err != nil {
+		fmt.Fprintln(os.Stderr, err)
+		os.Exit(1)
+	}
+
+	env := DetectEnvironment()
 
 	cfg := ProjectConfig{
 		Name:      "strata-demo",
@@ -30,11 +26,12 @@ func main() {
 		Framework: "fastapi",
 		Port:      8000,
 		Docker:    true,
-		NixOS:     true,
+		NixOS:     env.IsNixOS,
+		Addons:    []string{"postgres", "redis"},
 	}
 
-	if err := Generate(cfg); err != nil {
-		fmt.Printf("Error: %v\n", err)
-		return
+	if err := Generate(cfg, env, registry); err != nil {
+		fmt.Fprintln(os.Stderr, err)
+		os.Exit(1)
 	}
 }
