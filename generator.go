@@ -38,11 +38,23 @@ func Generate(cfg ProjectConfig, env EnvironmentInfo, registry *ProviderRegistry
 	); err != nil {
 		return err
 	}
+	projSec, err := generateProjectSecrets(cfg)
+	if err != nil {
+		return fmt.Errorf("failed to generate project secrets: %w", err)
+	}
 	ctx := GenerationContext{
 		Config:      cfg,
 		Environment: env,
 		ProjectPath: projectPath,
+		Secrets:     projSec,
 	}
+
+	if cfg.Docker {
+		if err := generateComposeEnv(&ctx); err != nil {
+			return fmt.Errorf("failed to generate compose env: %w", err)
+		}
+	}
+
 	if err := provider.Generate(&ctx); err != nil {
 		return err
 	}

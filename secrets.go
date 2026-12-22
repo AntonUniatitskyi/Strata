@@ -7,6 +7,12 @@ import (
 	"fmt"
 )
 
+type ProjectSecrets struct {
+	SecretKey        string
+	PostgresPassword string
+	MongoPassword    string
+}
+
 func generateSecret(size int) (string, error) {
 	if size <= 0 {
 		return "", errors.New("secret size must be greater than zero")
@@ -18,4 +24,28 @@ func generateSecret(size int) (string, error) {
 	}
 
 	return hex.EncodeToString(buf), nil
+}
+
+func generateProjectSecrets(cfg ProjectConfig) (ProjectSecrets, error) {
+	secrets := ProjectSecrets{}
+	secretKey, err := generateSecret(32)
+	if err != nil {
+		return ProjectSecrets{}, fmt.Errorf("failed to generate secret key: %w", err)
+	}
+	secrets.SecretKey = secretKey
+	if cfg.HasAddon("postgres") {
+		postgresPassword, err := generateSecret(24)
+		secrets.PostgresPassword = postgresPassword
+		if err != nil {
+			return ProjectSecrets{}, fmt.Errorf("failed to generate postgres password: %w", err)
+		}
+	}
+	if cfg.HasAddon("mongodb") {
+		mongodbPassword, err := generateSecret(24)
+		secrets.MongoPassword = mongodbPassword
+		if err != nil {
+			return ProjectSecrets{}, fmt.Errorf("failed to generate mongodb password: %w", err)
+		}
+	}
+	return secrets, nil
 }

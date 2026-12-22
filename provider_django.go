@@ -106,10 +106,7 @@ func (p DjangoProvider) Generate(ctx *GenerationContext) error {
 	if err := generateFromTemplate("templates/backend/python-django/.env.example.tmpl", filepath.Join(backendDir, ".env.example"), &ctx.Config); err != nil {
 		return fmt.Errorf("failed to generate Django environment: %w", err)
 	}
-	envData, err := buildDjangoEnvData(ctx.Config)
-	if err != nil {
-		return fmt.Errorf("failed to build Django env data: %w", err)
-	}
+	envData := buildDjangoEnvData(ctx)
 	if err := generateFromTemplateWithMode(
 		"templates/backend/python-django/.env.tmpl",
 		filepath.Join(backendDir, ".env"),

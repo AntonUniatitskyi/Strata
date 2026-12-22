@@ -6,6 +6,7 @@ type GenerationContext struct {
 	Config      ProjectConfig
 	Environment EnvironmentInfo
 	ProjectPath string
+	Secrets     ProjectSecrets
 }
 
 type Provider interface {
