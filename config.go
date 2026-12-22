@@ -21,6 +21,9 @@ type ProjectConfig struct {
 	Addons    []string
 	Python    PythonConfig
 	Django    DjangoConfig
+	Redis     RedisConfig
+	Postgres  PostgresConfig
+	Mongo     MongoConfig
 }
 
 func (cfg *ProjectConfig) Validate() error {
@@ -49,8 +52,8 @@ func (cfg *ProjectConfig) Validate() error {
 	if !isFrameworkSupported(cfg.Language, cfg.Framework) {
 		return fmt.Errorf("framework %s is not supported for %s", cfg.Framework, cfg.Language)
 	}
-	if cfg.Port < 1 || cfg.Port > 65535 {
-		return fmt.Errorf("invalid port: %d", cfg.Port)
+	if err := validatePort(cfg.Port); err != nil {
+		return err
 	}
 	seen := make(map[string]bool)
 	for _, addon := range cfg.Addons {
@@ -66,6 +69,26 @@ func (cfg *ProjectConfig) Validate() error {
 		seen[addon] = true
 	}
 
+	// Addons
+	if cfg.HasAddon("redis") {
+		if err := cfg.Redis.Validate(); err != nil {
+			return fmt.Errorf("invalid redis config: %w", err)
+		}
+	}
+
+	if cfg.HasAddon("postgres") {
+		if err := cfg.Postgres.Validate(); err != nil {
+			return fmt.Errorf("invalid postgres config: %w", err)
+		}
+	}
+
+	if cfg.HasAddon("mongodb") {
+		if err := cfg.Mongo.Validate(); err != nil {
+			return fmt.Errorf("invalid mongo config: %w", err)
+		}
+	}
+
+	// Languages and frameworks
 	if cfg.Language == "python" {
 		if err := cfg.Python.Validate(); err != nil {
 			return err

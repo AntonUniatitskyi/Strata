@@ -37,6 +37,9 @@ func main() {
 			Apps:       []string{"users", "products", "orders"},
 			EnableDRF:  true,
 		},
+		Redis:    DefaultRedisConfig(),
+		Postgres: DefaultPostgresConfig(),
+		Mongo:    DefaultMongoConfig(),
 	}
 
 	if err := Generate(cfg, env, registry); err != nil {
