@@ -11,13 +11,6 @@ type PythonConfig struct {
 	VenvName string
 }
 
-type DjangoConfig struct {
-	ModuleName string
-	Apps       []string
-	FlatLayout bool
-	EnableDRF  bool
-}
-
 type ProjectConfig struct {
 	Name      string
 	Language  string

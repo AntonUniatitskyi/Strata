@@ -29,7 +29,7 @@ func main() {
 		NixOS:     env.IsNixOS,
 		Addons:    []string{"postgres", "redis"},
 		Python: PythonConfig{
-			VenvName: ".venv",
+			VenvName: "env",
 		},
 		Django: DjangoConfig{
 			ModuleName: "core",
