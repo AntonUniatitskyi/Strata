@@ -1,0 +1,72 @@
+package main
+
+import (
+	"fmt"
+	"path/filepath"
+	"strings"
+)
+
+func buildComposeConfig(ctx *GenerationContext) (*ComposeConfig, error) {
+	cfg := NewComposeConfig()
+
+	const (
+		postgresPasswordRef = "${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required}"
+		mongoPasswordRef    = "${MONGO_PASSWORD:?MONGO_PASSWORD is required}"
+	)
+
+	for _, addon := range ctx.Config.Addons {
+		var (
+			serviceName string
+			service     ComposeService
+		)
+
+		switch addon {
+		case "redis":
+			serviceName = "redis"
+			service = buildRedisService(ctx.Config.Redis)
+		case "postgres":
+			serviceName = "postgres"
+			service = buildPostgresService(ctx.Config.Postgres, postgresPasswordRef)
+		case "mongodb":
+			serviceName = "mongodb"
+			service = buildMongoService(ctx.Config.Mongo, mongoPasswordRef)
+		default:
+			return nil, fmt.Errorf("unsupported infrastructure addon: %q", addon)
+		}
+
+		if err := cfg.AddService(serviceName, service); err != nil {
+			return nil, fmt.Errorf("failed to add %s service to compose config: %w", serviceName, err)
+		}
+		for _, volume := range service.Volumes {
+			volumeName, _, found := strings.Cut(volume, ":")
+			if !found || volumeName == "" {
+				return nil, fmt.Errorf("invalid volume %q for service %s", volume, serviceName)
+			}
+
+			if err := cfg.AddVolume(volumeName); err != nil {
+				return nil, fmt.Errorf("failed to add volume %q for service %s: %w", volumeName, serviceName, err)
+			}
+		}
+	}
+
+	return cfg, nil
+}
+
+func generateCompose(ctx *GenerationContext) error {
+	conf, err := buildComposeConfig(ctx)
+	if err != nil {
+		return fmt.Errorf("failed to build compose config: %w", err)
+	}
+
+	content, err := renderCompose(*conf)
+	if err != nil {
+		return fmt.Errorf("failed to render compose config: %w", err)
+	}
+
+	composePath := filepath.Join(ctx.ProjectPath, "compose.yaml")
+	if err := writeFile(composePath, content); err != nil {
+		return fmt.Errorf("failed to write compose.yaml: %w", err)
+	}
+
+	return nil
+}

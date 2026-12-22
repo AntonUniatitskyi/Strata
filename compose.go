@@ -8,11 +8,20 @@ import (
 )
 
 type ComposeService struct {
-	Image       string            `yaml:"image"`
-	Ports       []string          `yaml:"ports,omitempty"`
-	Environment map[string]string `yaml:"environment,omitempty"`
-	Volumes     []string          `yaml:"volumes,omitempty"`
-	Restart     string            `yaml:"restart,omitempty"`
+	Image       string              `yaml:"image"`
+	Ports       []string            `yaml:"ports,omitempty"`
+	Environment map[string]string   `yaml:"environment,omitempty"`
+	Volumes     []string            `yaml:"volumes,omitempty"`
+	Restart     string              `yaml:"restart,omitempty"`
+	Healthcheck *ComposeHealthcheck `yaml:"healthcheck,omitempty"`
+}
+
+type ComposeHealthcheck struct {
+	Test        []string `yaml:"test"`
+	Interval    string   `yaml:"interval"`
+	Timeout     string   `yaml:"timeout"`
+	Retries     int      `yaml:"retries"`
+	StartPeriod string   `yaml:"start_period"`
 }
 
 var dockerImageTagPattern = regexp.MustCompile(
@@ -21,6 +30,7 @@ var dockerImageTagPattern = regexp.MustCompile(
 
 type ComposeConfig struct {
 	Services map[string]ComposeService `yaml:"services"`
+	Volumes  map[string]struct{}       `yaml:"volumes,omitempty"`
 }
 
 func renderCompose(cfg ComposeConfig) (string, error) {
@@ -34,6 +44,7 @@ func renderCompose(cfg ComposeConfig) (string, error) {
 func NewComposeConfig() *ComposeConfig {
 	return &ComposeConfig{
 		Services: make(map[string]ComposeService),
+		Volumes:  make(map[string]struct{}),
 	}
 }
 
@@ -61,5 +72,19 @@ func validateImageTag(tag string) error {
 	if !dockerImageTagPattern.MatchString(tag) {
 		return fmt.Errorf("invalid image tag: %s", tag)
 	}
+	return nil
+}
+
+func (cfg *ComposeConfig) AddVolume(name string) error {
+	if name == "" {
+		return fmt.Errorf("empty volume name")
+	}
+	if _, exists := cfg.Volumes[name]; exists {
+		return fmt.Errorf("duplicate volume: %s", name)
+	}
+	if cfg.Volumes == nil {
+		cfg.Volumes = make(map[string]struct{})
+	}
+	cfg.Volumes[name] = struct{}{}
 	return nil
 }

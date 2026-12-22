@@ -27,7 +27,7 @@ func main() {
 		Port:      8000,
 		Docker:    true,
 		NixOS:     env.IsNixOS,
-		Addons:    []string{"postgres", "redis"},
+		Addons:    []string{"postgres", "redis", "mongodb"},
 		Python: PythonConfig{
 			VenvName: "env",
 		},

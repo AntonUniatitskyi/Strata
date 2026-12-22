@@ -99,6 +99,9 @@ func (cfg *ProjectConfig) Validate() error {
 			}
 		}
 	}
+	if err := validatePortConflicts(*cfg); err != nil {
+		return fmt.Errorf("failed to validate port conflicts: %w", err)
+	}
 	return nil
 }
 

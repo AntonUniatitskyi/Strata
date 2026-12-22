@@ -53,6 +53,9 @@ func Generate(cfg ProjectConfig, env EnvironmentInfo, registry *ProviderRegistry
 		if err := generateComposeEnv(&ctx); err != nil {
 			return fmt.Errorf("failed to generate compose env: %w", err)
 		}
+		if err := generateCompose(&ctx); err != nil {
+			return fmt.Errorf("failed to generate compose: %w", err)
+		}
 	}
 
 	if err := provider.Generate(&ctx); err != nil {
