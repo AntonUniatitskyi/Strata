@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"strings"
 )
 
@@ -40,6 +41,12 @@ func (cfg DjangoConfig) Validate() error {
 }
 
 type DjangoProvider struct{}
+
+type DjangoEnvData struct {
+	ProjectConfig
+	SecretKey  string
+	DBPassword string
+}
 
 var _ Provider = DjangoProvider{}
 
@@ -100,6 +107,133 @@ func registerDjangoApps(settingsPath string, apps []string) error {
 	return writeFile(settingsPath, result)
 }
 
+func findDjangoDatabasesBlock(content string) (int, int, error) {
+	const marker = "DATABASES = {"
+
+	start := strings.Index(content, marker)
+	if start == -1 {
+		return -1, -1, errors.New("DATABASES block not found")
+	}
+
+	searchFrom := start + len(marker) - 1
+	depth := 0
+	for i := searchFrom; i < len(content); i++ {
+		switch content[i] {
+		case '{':
+			depth++
+		case '}':
+			depth--
+			if depth == 0 {
+				return start, i + 1, nil
+			}
+		}
+	}
+	return -1, -1, errors.New("closing brace for DATABASES block not found")
+}
+
+func replaceDjangoDatabasesBlock(content string, replacement string) (string, error) {
+	start, end, err := findDjangoDatabasesBlock(content)
+	if err != nil {
+		return "", err
+	}
+	updated := content[:start] + replacement + content[end:]
+	return updated, nil
+}
+
+func configureDjangoPostgres(settingsPath string) error {
+	settings, err := readFile(settingsPath)
+	if err != nil {
+		return fmt.Errorf("failed to read settings.py: %w", err)
+	}
+	postgresTmpl, err := loadTemplate("templates/backend/python-django/postgres.py.tmpl")
+	if err != nil {
+		return fmt.Errorf("failed to load postgres template: %w", err)
+	}
+	updated, err := replaceDjangoDatabasesBlock(settings, postgresTmpl)
+	if err != nil {
+		return fmt.Errorf("failed to replace DATABASES block: %w", err)
+	}
+
+	if err := writeFile(settingsPath, updated); err != nil {
+		return fmt.Errorf("failed to write settings.py: %w", err)
+	}
+
+	return nil
+}
+
+func configureDjangoEnv(settingsPath string) error {
+	settings, err := readFile(settingsPath)
+	if err != nil {
+		return fmt.Errorf("failed to read settings.py: %w", err)
+	}
+	const (
+		anchor    = "from pathlib import Path"
+		envImport = "from decouple import config, Csv"
+	)
+
+	updated := settings
+	if !strings.Contains(updated, envImport) {
+		if !strings.Contains(updated, anchor) {
+			return errors.New("anchor 'from pathlib import Path' not found in settings.py")
+		}
+		updated = strings.Replace(updated, anchor, anchor+"\n"+envImport, 1)
+	}
+
+	updated, err = replaceDjangoSetting(updated, "SECRET_KEY", `SECRET_KEY = config("SECRET_KEY")`)
+	if err != nil {
+		return fmt.Errorf("failed to replace SECRET_KEY: %w", err)
+	}
+
+	updated, err = replaceDjangoSetting(updated, "DEBUG", `DEBUG = config("DEBUG", default=False, cast=bool)`)
+	if err != nil {
+		return fmt.Errorf("failed to replace DEBUG: %w", err)
+	}
+
+	updated, err = replaceDjangoSetting(updated, "ALLOWED_HOSTS", `ALLOWED_HOSTS = config("ALLOWED_HOSTS", default="localhost", cast=Csv())`)
+	if err != nil {
+		return fmt.Errorf("failed to replace ALLOWED_HOSTS: %w", err)
+	}
+
+	if err := writeFile(settingsPath, updated); err != nil {
+		return fmt.Errorf("failed to write settings.py: %w", err)
+	}
+
+	return nil
+}
+
+func buildDjangoEnvData(cfg ProjectConfig) (DjangoEnvData, error) {
+	data := DjangoEnvData{
+		ProjectConfig: cfg,
+	}
+	secretKey, err := generateSecret(32)
+	if err != nil {
+		return data, fmt.Errorf("failed to generate secret key: %w", err)
+	}
+	data.SecretKey = secretKey
+	if cfg.HasAddon("postgres") {
+		dbPassword, err := generateSecret(24)
+		if err != nil {
+			return DjangoEnvData{}, fmt.Errorf("failed to generate database password: %w", err)
+		}
+		data.DBPassword = dbPassword
+	}
+	return data, nil
+}
+
+func replaceDjangoSetting(content string, name string, replacement string) (string, error) {
+	lines := strings.Split(content, "\n")
+	prefix := name + " = "
+
+	for i, line := range lines {
+		if strings.HasPrefix(line, prefix) {
+			lines[i] = replacement
+			return strings.Join(lines, "\n"), nil
+		}
+	}
+
+	return "", fmt.Errorf("django setting %q not found", name)
+}
+
 func (p DjangoProvider) Generate(ctx *GenerationContext) error {
 	python, ok := ctx.Environment.Tools["python"]
 	if !ok || !python.Available {
@@ -125,8 +259,16 @@ func (p DjangoProvider) Generate(ctx *GenerationContext) error {
 		return fmt.Errorf("failed to get venv python path: %w", err)
 	}
 
-	if err := installPythonPackages(backendDir, venvPython, "django"); err != nil {
-		return fmt.Errorf("failed to install django: %w", err)
+	packages := []string{"django", "python-decouple"}
+	if ctx.Config.Django.EnableDRF {
+		packages = append(packages, "djangorestframework")
+	}
+	if ctx.Config.HasAddon("postgres") {
+		packages = append(packages, "psycopg[binary]")
+	}
+
+	if err := installPythonPackages(backendDir, venvPython, packages...); err != nil {
+		return fmt.Errorf("failed to install python packages: %w", err)
 	}
 
 	args := []string{"-m", "django", "startproject", ctx.Config.Django.ModuleName}
@@ -145,8 +287,35 @@ func (p DjangoProvider) Generate(ctx *GenerationContext) error {
 	}
 	settingPath := filepath.Join(djWorkDir, ctx.Config.Django.ModuleName, "settings.py")
 
-	if err := registerDjangoApps(settingPath, ctx.Config.Django.Apps); err != nil {
+	djgApps := slices.Clone(ctx.Config.Django.Apps)
+	if ctx.Config.Django.EnableDRF {
+		djgApps = append(djgApps, "rest_framework")
+	}
+	if err := registerDjangoApps(settingPath, djgApps); err != nil {
 		return fmt.Errorf("failed to register django apps: %w", err)
+	}
+	if err := configureDjangoEnv(settingPath); err != nil {
+		return fmt.Errorf("failed to configure Django environment: %w", err)
+	}
+	if ctx.Config.HasAddon("postgres") {
+		if err := configureDjangoPostgres(settingPath); err != nil {
+			return fmt.Errorf("failed to configure Django postgres: %w", err)
+		}
+	}
+	if err := generateFromTemplate("templates/backend/python-django/.env.example.tmpl", filepath.Join(backendDir, ".env.example"), &ctx.Config); err != nil {
+		return fmt.Errorf("failed to generate Django environment: %w", err)
+	}
+	envData, err := buildDjangoEnvData(ctx.Config)
+	if err != nil {
+		return fmt.Errorf("failed to build Django env data: %w", err)
+	}
+	if err := generateFromTemplateWithMode(
+		"templates/backend/python-django/.env.tmpl",
+		filepath.Join(backendDir, ".env"),
+		&envData,
+		0600,
+	); err != nil {
+		return fmt.Errorf("failed to generate .env file: %w", err)
 	}
 	if err := generateRequirements(backendDir, venvPython); err != nil {
 		return fmt.Errorf("failed to generate requirements: %w", err)

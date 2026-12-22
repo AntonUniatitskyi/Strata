@@ -21,10 +21,7 @@ func createDirectory(path string) error {
 }
 
 func writeFile(path string, content string) error {
-	if err := os.WriteFile(path, []byte(content), 0644); err != nil {
-		return fmt.Errorf("failed to write file %s: %w", path, err)
-	}
-	return nil
+	return writeFileWithMode(path, content, 0644)
 }
 
 func removeProject(path string) error {
@@ -40,4 +37,11 @@ func readFile(path string) (string, error) {
 		return "", fmt.Errorf("failed to read file %s: %w", path, err)
 	}
 	return string(content), nil
+}
+
+func writeFileWithMode(path string, content string, mode os.FileMode) error {
+	if err := os.WriteFile(path, []byte(content), mode); err != nil {
+		return fmt.Errorf("failed to write file %s: %w", path, err)
+	}
+	return nil
 }

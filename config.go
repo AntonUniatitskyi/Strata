@@ -15,6 +15,7 @@ type DjangoConfig struct {
 	ModuleName string
 	Apps       []string
 	FlatLayout bool
+	EnableDRF  bool
 }
 
 type ProjectConfig struct {

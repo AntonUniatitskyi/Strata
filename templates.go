@@ -5,6 +5,7 @@ import (
 	"embed"
 	"fmt"
 	"io/fs"
+	"os"
 	"path/filepath"
 	"strings"
 	"text/template"
@@ -35,15 +36,7 @@ func loadTemplate(path string) (string, error) {
 }
 
 func generateFromTemplate(sourcePath string, destinationPath string, data any) error {
-	tmpl, err := loadTemplate(sourcePath)
-	if err != nil {
-		return err
-	}
-	content, err := renderTemplate(tmpl, data)
-	if err != nil {
-		return err
-	}
-	return writeFile(destinationPath, content)
+	return generateFromTemplateWithMode(sourcePath, destinationPath, data, 0644)
 }
 
 func generateDirectory(sourceRoot string, destinationRoot string, data any) error {
@@ -69,4 +62,16 @@ func generateDirectory(sourceRoot string, destinationRoot string, data any) erro
 		}
 		return writeFile(destPath, string(content))
 	})
+}
+
+func generateFromTemplateWithMode(source string, destination string, data any, mode os.FileMode) error {
+	tmpl, err := loadTemplate(source)
+	if err != nil {
+		return err
+	}
+	content, err := renderTemplate(tmpl, data)
+	if err != nil {
+		return err
+	}
+	return writeFileWithMode(destination, content, mode)
 }

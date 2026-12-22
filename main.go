@@ -35,6 +35,7 @@ func main() {
 			ModuleName: "core",
 			FlatLayout: true,
 			Apps:       []string{"users", "products", "orders"},
+			EnableDRF:  true,
 		},
 	}
 

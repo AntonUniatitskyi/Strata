@@ -1,3 +1,12 @@
-env
+# Environment
+.env
+.env.*
+!.env.example
+
+# Python
 __pycache__/
-.venv/
+*.py[cod]
+
+{{ if eq .Language "python" -}}
+/backend/{{ .Python.VenvName }}/
+{{ end -}}

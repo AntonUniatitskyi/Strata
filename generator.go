@@ -3,7 +3,6 @@ package main
 import (
 	"errors"
 	"fmt"
-	"path/filepath"
 )
 
 func Generate(cfg ProjectConfig, env EnvironmentInfo, registry *ProviderRegistry) (err error) {
@@ -31,12 +30,6 @@ func Generate(cfg ProjectConfig, env EnvironmentInfo, registry *ProviderRegistry
 			}
 		}
 	}()
-
-	backendApp := filepath.Join(projectPath, "backend", "app")
-
-	if err := createDirectory(backendApp); err != nil {
-		return err
-	}
 
 	if err := generateDirectory(
 		"templates/base",
