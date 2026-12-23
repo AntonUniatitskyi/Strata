@@ -8,5 +8,9 @@ __pycache__/
 *.py[cod]
 
 {{ if eq .Language "python" -}}
+{{ if eq .Mode "backend" -}}
+/{{ .Python.VenvName }}/
+{{ else if eq .Mode "fullstack" -}}
 /backend/{{ .Python.VenvName }}/
+{{ end -}}
 {{ end -}}

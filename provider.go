@@ -1,6 +1,9 @@
 package main
 
-import "fmt"
+import (
+	"fmt"
+	"path/filepath"
+)
 
 type GenerationContext struct {
 	Config      ProjectConfig
@@ -42,4 +45,26 @@ func (r *ProviderRegistry) Get(language, framework string) (Provider, error) {
 		return provider, nil
 	}
 	return nil, fmt.Errorf("provider %s not found", key)
+}
+
+func (ctx *GenerationContext) BackendPath() string {
+	switch ctx.Config.Mode {
+	case ModeBackend:
+		return ctx.ProjectPath
+	case ModeFullstack:
+		return filepath.Join(ctx.ProjectPath, "backend")
+	default:
+		return ""
+	}
+}
+
+func (ctx *GenerationContext) FrontendPath() string {
+	switch ctx.Config.Mode {
+	case ModeFrontend:
+		return ctx.ProjectPath
+	case ModeFullstack:
+		return filepath.Join(ctx.ProjectPath, "frontend")
+	default:
+		return ""
+	}
 }

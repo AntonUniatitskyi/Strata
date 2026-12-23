@@ -1,0 +1,32 @@
+# Виртуальное окружение
+{{ .Python.VenvName }}/
+**/{{ .Python.VenvName }}/
+
+# Python кэш и скомпилированные файлы
+__pycache__/
+**/__pycache__/
+*.py[cod]
+*$py.class
+*.so
+
+# Переменные окружения и секреты
+.env
+.env.*
+**/.env
+**/.env.*
+
+# Контроль версий (на случай, если внутри backend/ окажется вложенный репозиторий)
+.git/
+.gitignore
+
+# Локальные базы данных SQLite
+*.sqlite3
+*.sqlite3-journal
+*.sqlite3-wal
+*.sqlite3-shm
+**/*.sqlite3
+
+# Прочие артефакты (Dockerfile и локальные файлы сборки)
+.dockerignore
+Dockerfile
+Dockerfile.*

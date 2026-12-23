@@ -6,6 +6,7 @@ import (
 	"path/filepath"
 	"regexp"
 	"runtime"
+	"strings"
 )
 
 var venvNamePattern = regexp.MustCompile(`^\.?[a-zA-Z0-9_-]+$`)
@@ -56,4 +57,20 @@ func generateRequirements(workDir string, pythonPath string) error {
 		return fmt.Errorf("failed to freeze python dependencies: %w", err)
 	}
 	return writeFile(filepath.Join(workDir, "requirements.txt"), out+"\n")
+}
+
+var pythonVersionPattern = regexp.MustCompile(`^Python\s+(\d+\.\d+)\.\d+$`)
+
+func parsePythonVersion(version string) (string, error) {
+	trimmed := strings.TrimSpace(version)
+	if trimmed == "" {
+		return "", fmt.Errorf("python version is empty")
+	}
+
+	matches := pythonVersionPattern.FindStringSubmatch(trimmed)
+	if len(matches) < 2 {
+		return "", fmt.Errorf("invalid python version format: %q", version)
+	}
+
+	return matches[1], nil
 }

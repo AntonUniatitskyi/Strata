@@ -40,6 +40,7 @@ func main() {
 		Redis:    DefaultRedisConfig(),
 		Postgres: DefaultPostgresConfig(),
 		Mongo:    DefaultMongoConfig(),
+		Mode:     ModeBackend,
 	}
 
 	if err := Generate(cfg, env, registry); err != nil {

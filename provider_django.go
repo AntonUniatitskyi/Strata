@@ -38,7 +38,10 @@ func (p DjangoProvider) Generate(ctx *GenerationContext) error {
 	fmt.Printf("Path: %s\n", ctx.ProjectPath)
 	fmt.Printf("Port: %d\n", ctx.Config.Port)
 
-	backendDir := filepath.Join(ctx.ProjectPath, "backend")
+	backendDir := ctx.BackendPath()
+	if backendDir == "" {
+		return errors.New("backend path is not available")
+	}
 	if err := createDirectory(backendDir); err != nil {
 		return err
 	}
@@ -103,17 +106,8 @@ func (p DjangoProvider) Generate(ctx *GenerationContext) error {
 			return fmt.Errorf("failed to configure Django redis: %w", err)
 		}
 	}
-	if err := generateFromTemplate("templates/backend/python-django/.env.example.tmpl", filepath.Join(backendDir, ".env.example"), &ctx.Config); err != nil {
+	if err := generateDjangoEnv(ctx); err != nil {
 		return fmt.Errorf("failed to generate Django environment: %w", err)
-	}
-	envData := buildDjangoEnvData(ctx)
-	if err := generateFromTemplateWithMode(
-		"templates/backend/python-django/.env.tmpl",
-		filepath.Join(backendDir, ".env"),
-		&envData,
-		0600,
-	); err != nil {
-		return fmt.Errorf("failed to generate .env file: %w", err)
 	}
 	if err := generateRequirements(backendDir, venvPython); err != nil {
 		return fmt.Errorf("failed to generate requirements: %w", err)

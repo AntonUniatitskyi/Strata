@@ -24,9 +24,30 @@ type ProjectConfig struct {
 	Redis     RedisConfig
 	Postgres  PostgresConfig
 	Mongo     MongoConfig
+	Mode      ProjectMode
+}
+
+type ProjectMode string
+
+const (
+	ModeBackend   ProjectMode = "backend"
+	ModeFrontend  ProjectMode = "frontend"
+	ModeFullstack ProjectMode = "fullstack"
+)
+
+func (mode ProjectMode) Validate() error {
+	switch mode {
+	case ModeBackend, ModeFrontend, ModeFullstack:
+		return nil
+	default:
+		return fmt.Errorf("invalid project mode: %q", mode)
+	}
 }
 
 func (cfg *ProjectConfig) Validate() error {
+	if err := cfg.Mode.Validate(); err != nil {
+		return fmt.Errorf("invalid project mode: %w", err)
+	}
 	if cfg.Name == "" {
 		return errors.New("project name is required")
 	}

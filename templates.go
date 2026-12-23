@@ -75,3 +75,15 @@ func generateFromTemplateWithMode(source string, destination string, data any, m
 	}
 	return writeFileWithMode(destination, content, mode)
 }
+
+func appendFromTemplate(sourcePath, destinationPath string, data any) error {
+	tmpl, err := loadTemplate(sourcePath)
+	if err != nil {
+		return fmt.Errorf("failed to load template %s: %w", sourcePath, err)
+	}
+	content, err := renderTemplate(tmpl, data)
+	if err != nil {
+		return fmt.Errorf("failed to render template %s: %w", sourcePath, err)
+	}
+	return appendFile(destinationPath, "\n"+content)
+}
