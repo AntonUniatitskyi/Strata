@@ -8,11 +8,13 @@ import (
 	"strata/internal/config"
 	"strata/internal/executor"
 	"strata/internal/filesystem"
+	"strata/internal/provider"
+	"strata/internal/python"
 )
 
 type DjangoProvider struct{}
 
-var _ Provider = DjangoProvider{}
+var _ provider.Provider = DjangoProvider{}
 
 func (p DjangoProvider) Name() string {
 	return "django"
@@ -29,12 +31,12 @@ func djangoWorkDir(backendDir string, cfg config.DjangoConfig) string {
 	return backendDir
 }
 
-func (p DjangoProvider) Generate(ctx *GenerationContext) error {
-	python, ok := ctx.Environment.Tools["python"]
-	if !ok || !python.Available {
+func (p DjangoProvider) Generate(ctx *provider.GenerationContext) error {
+	pythonTool, ok := ctx.Environment.Tools["python"]
+	if !ok || !pythonTool.Available {
 		return errors.New("python interpreter is not available")
 	}
-	fmt.Printf("Python interpreter: %s\n", python.Path)
+	fmt.Printf("Python interpreter: %s\n", pythonTool.Path)
 
 	fmt.Printf("Generating %s project (%s)...\n", p.Name(), p.Language())
 	fmt.Printf("Name: %s\n", ctx.Config.Name)
@@ -49,10 +51,10 @@ func (p DjangoProvider) Generate(ctx *GenerationContext) error {
 		return err
 	}
 
-	if err := createVenv(backendDir, python.Path, ctx.Config.Python.VenvName); err != nil {
+	if err := python.CreateVenv(backendDir, pythonTool.Path, ctx.Config.Python.VenvName); err != nil {
 		return fmt.Errorf("failed to create virtual environment: %w", err)
 	}
-	venvPython, err := venvPythonPath(backendDir, ctx.Config.Python.VenvName)
+	venvPython, err := python.VenvPythonPath(backendDir, ctx.Config.Python.VenvName)
 	if err != nil {
 		return fmt.Errorf("failed to get venv python path: %w", err)
 	}
@@ -68,7 +70,7 @@ func (p DjangoProvider) Generate(ctx *GenerationContext) error {
 		packages = append(packages, "django-redis")
 	}
 
-	if err := installPythonPackages(backendDir, venvPython, packages...); err != nil {
+	if err := python.InstallPythonPackages(backendDir, venvPython, packages...); err != nil {
 		return fmt.Errorf("failed to install python packages: %w", err)
 	}
 
@@ -112,7 +114,7 @@ func (p DjangoProvider) Generate(ctx *GenerationContext) error {
 	if err := generateDjangoEnv(ctx); err != nil {
 		return fmt.Errorf("failed to generate Django environment: %w", err)
 	}
-	if err := generateRequirements(backendDir, venvPython); err != nil {
+	if err := python.GenerateRequirements(backendDir, venvPython); err != nil {
 		return fmt.Errorf("failed to generate requirements: %w", err)
 	}
 	if ctx.Config.Docker {

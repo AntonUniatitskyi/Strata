@@ -6,10 +6,12 @@ import (
 	"strata/internal/config"
 	"strata/internal/environment"
 	"strata/internal/filesystem"
+	"strata/internal/provider"
+	"strata/internal/secrets"
 	"strata/internal/templates"
 )
 
-func Generate(cfg config.ProjectConfig, env environment.Info, registry *ProviderRegistry) (err error) {
+func Generate(cfg config.ProjectConfig, env environment.Info, registry *provider.Registry) (err error) {
 	if err := cfg.Validate(); err != nil {
 		return fmt.Errorf("failed to generate project: %w", err)
 	}
@@ -17,7 +19,7 @@ func Generate(cfg config.ProjectConfig, env environment.Info, registry *Provider
 	fmt.Printf("Language: %s\n", cfg.Language)
 	fmt.Printf("Framework: %s\n", cfg.Framework)
 
-	provider, err := registry.Get(cfg.Language, cfg.Framework)
+	selectedProvider, err := registry.Get(cfg.Language, cfg.Framework)
 	if err != nil {
 		return err
 	}
@@ -42,11 +44,11 @@ func Generate(cfg config.ProjectConfig, env environment.Info, registry *Provider
 	); err != nil {
 		return err
 	}
-	projSec, err := generateProjectSecrets(cfg)
+	projSec, err := secrets.Generate(cfg)
 	if err != nil {
 		return fmt.Errorf("failed to generate project secrets: %w", err)
 	}
-	ctx := GenerationContext{
+	ctx := provider.GenerationContext{
 		Config:      cfg,
 		Environment: env,
 		ProjectPath: projectPath,
@@ -62,7 +64,7 @@ func Generate(cfg config.ProjectConfig, env environment.Info, registry *Provider
 		}
 	}
 
-	if err := provider.Generate(&ctx); err != nil {
+	if err := selectedProvider.Generate(&ctx); err != nil {
 		return err
 	}
 	fmt.Println("Project generated successfully")

@@ -5,10 +5,11 @@ import (
 	"os"
 	"strata/internal/config"
 	"strata/internal/environment"
+	"strata/internal/provider"
 )
 
 func main() {
-	registry := NewProviderRegistry()
+	registry := provider.NewRegistry()
 
 	if err := registry.Register(DjangoProvider{}); err != nil {
 		fmt.Fprintln(os.Stderr, err)

@@ -1,4 +1,4 @@
-package main
+package python
 
 import (
 	"fmt"
@@ -10,11 +10,11 @@ import (
 	"strings"
 )
 
-func createVenv(workDir string, pythonPath string, venvName string) error {
+func CreateVenv(workDir string, pythonPath string, venvName string) error {
 	return executor.RunCommand(workDir, pythonPath, "-m", "venv", venvName)
 }
 
-func venvPythonPath(workDir string, venvName string) (string, error) {
+func VenvPythonPath(workDir string, venvName string) (string, error) {
 	var relPath string
 	if runtime.GOOS == "windows" {
 		relPath = filepath.Join(workDir, venvName, "Scripts", "python.exe")
@@ -29,7 +29,7 @@ func venvPythonPath(workDir string, venvName string) (string, error) {
 	return absPath, nil
 }
 
-func installPythonPackages(workDir string, pythonPath string, packages ...string) error {
+func InstallPythonPackages(workDir string, pythonPath string, packages ...string) error {
 	if len(packages) == 0 {
 		return nil
 	}
@@ -38,7 +38,7 @@ func installPythonPackages(workDir string, pythonPath string, packages ...string
 	return executor.RunCommand(workDir, pythonPath, args...)
 }
 
-func generateRequirements(workDir string, pythonPath string) error {
+func GenerateRequirements(workDir string, pythonPath string) error {
 	out, err := executor.CaptureStdout(workDir, pythonPath, "-m", "pip", "freeze")
 	if err != nil {
 		return fmt.Errorf("failed to freeze python dependencies: %w", err)
@@ -48,7 +48,7 @@ func generateRequirements(workDir string, pythonPath string) error {
 
 var pythonVersionPattern = regexp.MustCompile(`^Python\s+(\d+\.\d+)\.\d+$`)
 
-func parsePythonVersion(version string) (string, error) {
+func ParseVersion(version string) (string, error) {
 	trimmed := strings.TrimSpace(version)
 	if trimmed == "" {
 		return "", fmt.Errorf("python version is empty")

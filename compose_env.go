@@ -3,10 +3,11 @@ package main
 import (
 	"fmt"
 	"path/filepath"
+	"strata/internal/provider"
 	"strata/internal/templates"
 )
 
-func generateComposeEnv(ctx *GenerationContext) error {
+func generateComposeEnv(ctx *provider.GenerationContext) error {
 	if err := templates.GenerateFromTemplateWithMode(
 		"templates/infrastructure/compose/.env.tmpl",
 		filepath.Join(ctx.ProjectPath, ".env"),

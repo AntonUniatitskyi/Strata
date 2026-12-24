@@ -5,6 +5,8 @@ import (
 	"fmt"
 	"path/filepath"
 	"strata/internal/config"
+	"strata/internal/provider"
+	"strata/internal/python"
 	"strata/internal/templates"
 )
 
@@ -13,8 +15,8 @@ type DjangoDockerData struct {
 	PythonVersion string
 }
 
-func buildDjangoDockerData(ctx *GenerationContext) (DjangoDockerData, error) {
-	pythonVersion, err := parsePythonVersion(ctx.Environment.Tools["python"].Version)
+func buildDjangoDockerData(ctx *provider.GenerationContext) (DjangoDockerData, error) {
+	pythonVersion, err := python.ParseVersion(ctx.Environment.Tools["python"].Version)
 	if err != nil {
 		return DjangoDockerData{}, fmt.Errorf("failed to parse python version: %w", err)
 	}
@@ -25,7 +27,7 @@ func buildDjangoDockerData(ctx *GenerationContext) (DjangoDockerData, error) {
 	}, nil
 }
 
-func generateDjangoDockerFiles(ctx *GenerationContext) error {
+func generateDjangoDockerFiles(ctx *provider.GenerationContext) error {
 	data, err := buildDjangoDockerData(ctx)
 	if err != nil {
 		return fmt.Errorf("failed to build Django Docker data: %w", err)

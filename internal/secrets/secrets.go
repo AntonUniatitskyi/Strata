@@ -1,4 +1,4 @@
-package main
+package secrets
 
 import (
 	"crypto/rand"
@@ -8,7 +8,7 @@ import (
 	"strata/internal/config"
 )
 
-type ProjectSecrets struct {
+type Project struct {
 	SecretKey        string
 	PostgresPassword string
 	MongoPassword    string
@@ -27,25 +27,25 @@ func generateSecret(size int) (string, error) {
 	return hex.EncodeToString(buf), nil
 }
 
-func generateProjectSecrets(cfg config.ProjectConfig) (ProjectSecrets, error) {
-	secrets := ProjectSecrets{}
+func Generate(cfg config.ProjectConfig) (Project, error) {
+	secrets := Project{}
 	secretKey, err := generateSecret(32)
 	if err != nil {
-		return ProjectSecrets{}, fmt.Errorf("failed to generate secret key: %w", err)
+		return Project{}, fmt.Errorf("failed to generate secret key: %w", err)
 	}
 	secrets.SecretKey = secretKey
 	if cfg.HasAddon("postgres") {
 		postgresPassword, err := generateSecret(24)
 		secrets.PostgresPassword = postgresPassword
 		if err != nil {
-			return ProjectSecrets{}, fmt.Errorf("failed to generate postgres password: %w", err)
+			return Project{}, fmt.Errorf("failed to generate postgres password: %w", err)
 		}
 	}
 	if cfg.HasAddon("mongodb") {
 		mongodbPassword, err := generateSecret(24)
 		secrets.MongoPassword = mongodbPassword
 		if err != nil {
-			return ProjectSecrets{}, fmt.Errorf("failed to generate mongodb password: %w", err)
+			return Project{}, fmt.Errorf("failed to generate mongodb password: %w", err)
 		}
 	}
 	return secrets, nil

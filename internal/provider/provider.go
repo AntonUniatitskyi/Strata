@@ -1,17 +1,18 @@
-package main
+package provider
 
 import (
 	"fmt"
 	"path/filepath"
 	"strata/internal/config"
 	"strata/internal/environment"
+	"strata/internal/secrets"
 )
 
 type GenerationContext struct {
 	Config      config.ProjectConfig
 	Environment environment.Info
 	ProjectPath string
-	Secrets     ProjectSecrets
+	Secrets     secrets.Project
 }
 
 type Provider interface {
@@ -20,7 +21,7 @@ type Provider interface {
 	Generate(ctx *GenerationContext) error
 }
 
-type ProviderRegistry struct {
+type Registry struct {
 	providers map[string]Provider
 }
 
@@ -28,11 +29,11 @@ func providerKey(language, framework string) string {
 	return language + "/" + framework
 }
 
-func NewProviderRegistry() *ProviderRegistry {
-	return &ProviderRegistry{providers: make(map[string]Provider)}
+func NewRegistry() *Registry {
+	return &Registry{providers: make(map[string]Provider)}
 }
 
-func (r *ProviderRegistry) Register(p Provider) error {
+func (r *Registry) Register(p Provider) error {
 	key := providerKey(p.Language(), p.Name())
 	if _, ok := r.providers[key]; ok {
 		return fmt.Errorf("provider %s is already registered", key)
@@ -41,7 +42,7 @@ func (r *ProviderRegistry) Register(p Provider) error {
 	return nil
 }
 
-func (r *ProviderRegistry) Get(language, framework string) (Provider, error) {
+func (r *Registry) Get(language, framework string) (Provider, error) {
 	key := providerKey(language, framework)
 	if provider, ok := r.providers[key]; ok {
 		return provider, nil

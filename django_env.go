@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"path/filepath"
 	"strata/internal/config"
+	"strata/internal/provider"
 	"strata/internal/templates"
 )
 
@@ -13,7 +14,7 @@ type DjangoEnvData struct {
 	DBPassword string
 }
 
-func buildDjangoEnvData(ctx *GenerationContext) DjangoEnvData {
+func buildDjangoEnvData(ctx *provider.GenerationContext) DjangoEnvData {
 	return DjangoEnvData{
 		ProjectConfig: ctx.Config,
 		SecretKey:     ctx.Secrets.SecretKey,
@@ -21,7 +22,7 @@ func buildDjangoEnvData(ctx *GenerationContext) DjangoEnvData {
 	}
 }
 
-func generateDjangoEnv(ctx *GenerationContext) error {
+func generateDjangoEnv(ctx *provider.GenerationContext) error {
 	backendDir := ctx.BackendPath()
 	envData := buildDjangoEnvData(ctx)
 

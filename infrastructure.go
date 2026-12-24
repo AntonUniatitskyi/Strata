@@ -5,10 +5,11 @@ import (
 	"path/filepath"
 	"strata/internal/config"
 	"strata/internal/filesystem"
+	"strata/internal/provider"
 	"strings"
 )
 
-func buildComposeConfig(ctx *GenerationContext) (*ComposeConfig, error) {
+func buildComposeConfig(ctx *provider.GenerationContext) (*ComposeConfig, error) {
 	cfg := NewComposeConfig()
 
 	if ctx.Config.Framework == "django" &&
@@ -61,7 +62,7 @@ func buildComposeConfig(ctx *GenerationContext) (*ComposeConfig, error) {
 	return cfg, nil
 }
 
-func generateCompose(ctx *GenerationContext) error {
+func generateCompose(ctx *provider.GenerationContext) error {
 	conf, err := buildComposeConfig(ctx)
 	if err != nil {
 		return fmt.Errorf("failed to build compose config: %w", err)
