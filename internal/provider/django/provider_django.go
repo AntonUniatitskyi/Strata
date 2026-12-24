@@ -1,4 +1,4 @@
-package main
+package django
 
 import (
 	"errors"
@@ -12,15 +12,15 @@ import (
 	"strata/internal/python"
 )
 
-type DjangoProvider struct{}
+type Provider struct{}
 
-var _ provider.Provider = DjangoProvider{}
+var _ provider.Provider = Provider{}
 
-func (p DjangoProvider) Name() string {
+func (p Provider) Name() string {
 	return "django"
 }
 
-func (p DjangoProvider) Language() string {
+func (p Provider) Language() string {
 	return "python"
 }
 
@@ -31,7 +31,7 @@ func djangoWorkDir(backendDir string, cfg config.DjangoConfig) string {
 	return backendDir
 }
 
-func (p DjangoProvider) Generate(ctx *provider.GenerationContext) error {
+func (p Provider) Generate(ctx *provider.GenerationContext) error {
 	pythonTool, ok := ctx.Environment.Tools["python"]
 	if !ok || !pythonTool.Available {
 		return errors.New("python interpreter is not available")

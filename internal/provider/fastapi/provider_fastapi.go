@@ -1,23 +1,23 @@
-package main
+package fastapi
 
 import (
 	"fmt"
 	"strata/internal/provider"
 )
 
-type FastAPIProvider struct{}
+type Provider struct{}
 
-var _ provider.Provider = FastAPIProvider{}
+var _ provider.Provider = Provider{}
 
-func (p FastAPIProvider) Name() string {
+func (p Provider) Name() string {
 	return "fastapi"
 }
 
-func (p FastAPIProvider) Language() string {
+func (p Provider) Language() string {
 	return "python"
 }
 
-func (p FastAPIProvider) Generate(ctx *provider.GenerationContext) error {
+func (p Provider) Generate(ctx *provider.GenerationContext) error {
 	fmt.Printf("Generating %s project (%s)...\n", p.Name(), p.Language())
 	fmt.Printf("Name: %s\n", ctx.Config.Name)
 	fmt.Printf("Path: %s\n", ctx.ProjectPath)

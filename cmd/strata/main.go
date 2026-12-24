@@ -5,18 +5,21 @@ import (
 	"os"
 	"strata/internal/config"
 	"strata/internal/environment"
+	"strata/internal/generator"
 	"strata/internal/provider"
+	"strata/internal/provider/django"
+	"strata/internal/provider/fastapi"
 )
 
 func main() {
 	registry := provider.NewRegistry()
 
-	if err := registry.Register(DjangoProvider{}); err != nil {
+	if err := registry.Register(django.Provider{}); err != nil {
 		fmt.Fprintln(os.Stderr, err)
 		os.Exit(1)
 	}
 
-	if err := registry.Register(FastAPIProvider{}); err != nil {
+	if err := registry.Register(fastapi.Provider{}); err != nil {
 		fmt.Fprintln(os.Stderr, err)
 		os.Exit(1)
 	}
@@ -46,7 +49,7 @@ func main() {
 		Mode:     config.ModeBackend,
 	}
 
-	if err := Generate(cfg, env, registry); err != nil {
+	if err := generator.Generate(cfg, env, registry); err != nil {
 		fmt.Fprintln(os.Stderr, err)
 		os.Exit(1)
 	}

@@ -1,4 +1,4 @@
-package main
+package generator
 
 import (
 	"errors"
@@ -6,6 +6,7 @@ import (
 	"strata/internal/config"
 	"strata/internal/environment"
 	"strata/internal/filesystem"
+	"strata/internal/infrastructure/compose"
 	"strata/internal/provider"
 	"strata/internal/secrets"
 	"strata/internal/templates"
@@ -56,10 +57,10 @@ func Generate(cfg config.ProjectConfig, env environment.Info, registry *provider
 	}
 
 	if cfg.Docker {
-		if err := generateComposeEnv(&ctx); err != nil {
+		if err := compose.GenerateEnv(&ctx); err != nil {
 			return fmt.Errorf("failed to generate compose env: %w", err)
 		}
-		if err := generateCompose(&ctx); err != nil {
+		if err := compose.Generate(&ctx); err != nil {
 			return fmt.Errorf("failed to generate compose: %w", err)
 		}
 	}

@@ -1,4 +1,4 @@
-package main
+package compose
 
 import (
 	"fmt"
@@ -62,7 +62,7 @@ func buildComposeConfig(ctx *provider.GenerationContext) (*ComposeConfig, error)
 	return cfg, nil
 }
 
-func generateCompose(ctx *provider.GenerationContext) error {
+func Generate(ctx *provider.GenerationContext) error {
 	conf, err := buildComposeConfig(ctx)
 	if err != nil {
 		return fmt.Errorf("failed to build compose config: %w", err)
