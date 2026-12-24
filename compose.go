@@ -8,12 +8,24 @@ import (
 )
 
 type ComposeService struct {
-	Image       string              `yaml:"image"`
-	Ports       []string            `yaml:"ports,omitempty"`
-	Environment map[string]string   `yaml:"environment,omitempty"`
-	Volumes     []string            `yaml:"volumes,omitempty"`
-	Restart     string              `yaml:"restart,omitempty"`
-	Healthcheck *ComposeHealthcheck `yaml:"healthcheck,omitempty"`
+	Image       string                       `yaml:"image,omitempty"`
+	Ports       []string                     `yaml:"ports,omitempty"`
+	Environment map[string]string            `yaml:"environment,omitempty"`
+	Volumes     []string                     `yaml:"volumes,omitempty"`
+	Restart     string                       `yaml:"restart,omitempty"`
+	Healthcheck *ComposeHealthcheck          `yaml:"healthcheck,omitempty"`
+	Build       *ComposeBuild                `yaml:"build,omitempty"`
+	EnvFile     []string                     `yaml:"env_file,omitempty"`
+	DependsOn   map[string]ComposeDependency `yaml:"depends_on,omitempty"`
+}
+
+type ComposeBuild struct {
+	Context    string `yaml:"context"`
+	Dockerfile string `yaml:"dockerfile,omitempty"`
+}
+
+type ComposeDependency struct {
+	Condition string `yaml:"condition"`
 }
 
 type ComposeHealthcheck struct {
@@ -52,8 +64,12 @@ func (cfg *ComposeConfig) AddService(name string, service ComposeService) error 
 	if name == "" {
 		return fmt.Errorf("empty name")
 	}
-	if service.Image == "" {
-		return fmt.Errorf("empty image")
+	if service.Image == "" && service.Build == nil {
+		return fmt.Errorf("service must specify either image or build")
+	}
+
+	if service.Build != nil && service.Build.Context == "" {
+		return fmt.Errorf("build context is required")
 	}
 	if _, exists := cfg.Services[name]; exists {
 		return fmt.Errorf("duplicate service: %s", name)

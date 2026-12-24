@@ -112,5 +112,10 @@ func (p DjangoProvider) Generate(ctx *GenerationContext) error {
 	if err := generateRequirements(backendDir, venvPython); err != nil {
 		return fmt.Errorf("failed to generate requirements: %w", err)
 	}
+	if ctx.Config.Docker {
+		if err := generateDjangoDockerFiles(ctx); err != nil {
+			return fmt.Errorf("failed to generate Django Docker files: %w", err)
+		}
+	}
 	return nil
 }

@@ -82,3 +82,43 @@ func buildMongoService(cfg MongoConfig, password string) ComposeService {
 		},
 	}
 }
+
+func buildDjangoService(cfg ProjectConfig) ComposeService {
+	buildContext := "."
+	envPath := "./.env"
+
+	if cfg.Mode == ModeFullstack {
+		buildContext = "./backend"
+		envPath = "./backend/.env"
+	}
+
+	environment := make(map[string]string)
+	dependsOn := make(map[string]ComposeDependency)
+	if cfg.HasAddon("postgres") {
+		environment["DB_HOST"] = "postgres"
+		environment["DB_PORT"] = "5432"
+		dependsOn["postgres"] = ComposeDependency{
+			Condition: "service_healthy",
+		}
+	}
+	if cfg.HasAddon("redis") {
+		environment["REDIS_URL"] = "redis://redis:6379/0"
+		dependsOn["redis"] = ComposeDependency{
+			Condition: "service_healthy",
+		}
+	}
+
+	return ComposeService{
+		Build: &ComposeBuild{
+			Context:    buildContext,
+			Dockerfile: "Dockerfile",
+		},
+		Ports: []string{
+			fmt.Sprintf("127.0.0.1:%d:%d", cfg.Port, cfg.Port),
+		},
+		EnvFile:     []string{envPath},
+		Environment: environment,
+		Restart:     "unless-stopped",
+		DependsOn:   dependsOn,
+	}
+}

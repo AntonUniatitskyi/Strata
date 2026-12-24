@@ -9,6 +9,13 @@ import (
 func buildComposeConfig(ctx *GenerationContext) (*ComposeConfig, error) {
 	cfg := NewComposeConfig()
 
+	if ctx.Config.Framework == "django" &&
+		(ctx.Config.Mode == ModeBackend || ctx.Config.Mode == ModeFullstack) {
+
+		if err := cfg.AddService("backend", buildDjangoService(ctx.Config)); err != nil {
+			return nil, fmt.Errorf("failed to add Django service: %w", err)
+		}
+	}
 	const (
 		postgresPasswordRef = "${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required}"
 		mongoPasswordRef    = "${MONGO_PASSWORD:?MONGO_PASSWORD is required}"
