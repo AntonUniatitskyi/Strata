@@ -3,6 +3,8 @@ package main
 import (
 	"fmt"
 	"path/filepath"
+	"strata/internal/config"
+	"strata/internal/filesystem"
 	"strings"
 )
 
@@ -10,7 +12,7 @@ func buildComposeConfig(ctx *GenerationContext) (*ComposeConfig, error) {
 	cfg := NewComposeConfig()
 
 	if ctx.Config.Framework == "django" &&
-		(ctx.Config.Mode == ModeBackend || ctx.Config.Mode == ModeFullstack) {
+		(ctx.Config.Mode == config.ModeBackend || ctx.Config.Mode == config.ModeFullstack) {
 
 		if err := cfg.AddService("backend", buildDjangoService(ctx.Config)); err != nil {
 			return nil, fmt.Errorf("failed to add Django service: %w", err)
@@ -71,7 +73,7 @@ func generateCompose(ctx *GenerationContext) error {
 	}
 
 	composePath := filepath.Join(ctx.ProjectPath, "compose.yaml")
-	if err := writeFile(composePath, content); err != nil {
+	if err := filesystem.WriteFile(composePath, content); err != nil {
 		return fmt.Errorf("failed to write compose.yaml: %w", err)
 	}
 

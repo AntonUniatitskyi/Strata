@@ -5,6 +5,9 @@ import (
 	"fmt"
 	"path/filepath"
 	"slices"
+	"strata/internal/config"
+	"strata/internal/executor"
+	"strata/internal/filesystem"
 )
 
 type DjangoProvider struct{}
@@ -19,7 +22,7 @@ func (p DjangoProvider) Language() string {
 	return "python"
 }
 
-func djangoWorkDir(backendDir string, cfg DjangoConfig) string {
+func djangoWorkDir(backendDir string, cfg config.DjangoConfig) string {
 	if !cfg.FlatLayout {
 		return filepath.Join(backendDir, cfg.ModuleName)
 	}
@@ -42,7 +45,7 @@ func (p DjangoProvider) Generate(ctx *GenerationContext) error {
 	if backendDir == "" {
 		return errors.New("backend path is not available")
 	}
-	if err := createDirectory(backendDir); err != nil {
+	if err := filesystem.CreateDirectory(backendDir); err != nil {
 		return err
 	}
 
@@ -73,13 +76,13 @@ func (p DjangoProvider) Generate(ctx *GenerationContext) error {
 	if ctx.Config.Django.FlatLayout {
 		args = append(args, ".")
 	}
-	if err := runCommand(backendDir, venvPython, args...); err != nil {
+	if err := executor.RunCommand(backendDir, venvPython, args...); err != nil {
 		return fmt.Errorf("failed to create django project: %w", err)
 	}
 
 	djWorkDir := djangoWorkDir(backendDir, ctx.Config.Django)
 	for _, app := range ctx.Config.Django.Apps {
-		if err := runCommand(djWorkDir, venvPython, "manage.py", "startapp", app); err != nil {
+		if err := executor.RunCommand(djWorkDir, venvPython, "manage.py", "startapp", app); err != nil {
 			return fmt.Errorf("failed to create django app %q: %w", app, err)
 		}
 	}

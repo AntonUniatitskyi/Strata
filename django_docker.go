@@ -4,10 +4,12 @@ import (
 	"errors"
 	"fmt"
 	"path/filepath"
+	"strata/internal/config"
+	"strata/internal/templates"
 )
 
 type DjangoDockerData struct {
-	ProjectConfig
+	config.ProjectConfig
 	PythonVersion string
 }
 
@@ -34,7 +36,7 @@ func generateDjangoDockerFiles(ctx *GenerationContext) error {
 		return errors.New("backend path is not available")
 	}
 
-	if err := generateFromTemplate(
+	if err := templates.GenerateFromTemplate(
 		"templates/backend/python-django/Dockerfile.tmpl",
 		filepath.Join(backendDir, "Dockerfile"),
 		data,
@@ -42,7 +44,7 @@ func generateDjangoDockerFiles(ctx *GenerationContext) error {
 		return fmt.Errorf("failed to generate Django Dockerfile: %w", err)
 	}
 
-	if err := generateFromTemplate(
+	if err := templates.GenerateFromTemplate(
 		"templates/backend/python-django/.dockerignore.tmpl",
 		filepath.Join(backendDir, ".dockerignore"),
 		data,

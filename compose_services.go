@@ -2,9 +2,10 @@ package main
 
 import (
 	"fmt"
+	"strata/internal/config"
 )
 
-func buildRedisService(cfg RedisConfig) ComposeService {
+func buildRedisService(cfg config.RedisConfig) ComposeService {
 	return ComposeService{
 		Image:   fmt.Sprintf("redis:%s", cfg.Version),
 		Restart: "unless-stopped",
@@ -24,7 +25,7 @@ func buildRedisService(cfg RedisConfig) ComposeService {
 	}
 }
 
-func buildPostgresService(cfg PostgresConfig, password string) ComposeService {
+func buildPostgresService(cfg config.PostgresConfig, password string) ComposeService {
 	return ComposeService{
 		Image:   fmt.Sprintf("postgres:%s", cfg.Version),
 		Restart: "unless-stopped",
@@ -52,7 +53,7 @@ func buildPostgresService(cfg PostgresConfig, password string) ComposeService {
 	}
 }
 
-func buildMongoService(cfg MongoConfig, password string) ComposeService {
+func buildMongoService(cfg config.MongoConfig, password string) ComposeService {
 	return ComposeService{
 		Image:   fmt.Sprintf("mongo:%s", cfg.Version),
 		Restart: "unless-stopped",
@@ -83,11 +84,11 @@ func buildMongoService(cfg MongoConfig, password string) ComposeService {
 	}
 }
 
-func buildDjangoService(cfg ProjectConfig) ComposeService {
+func buildDjangoService(cfg config.ProjectConfig) ComposeService {
 	buildContext := "."
 	envPath := "./.env"
 
-	if cfg.Mode == ModeFullstack {
+	if cfg.Mode == config.ModeFullstack {
 		buildContext = "./backend"
 		envPath = "./backend/.env"
 	}

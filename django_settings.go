@@ -3,6 +3,8 @@ package main
 import (
 	"errors"
 	"fmt"
+	"strata/internal/filesystem"
+	"strata/internal/templates"
 	"strings"
 )
 
@@ -35,7 +37,7 @@ func registerDjangoApps(settingsPath string, apps []string) error {
 	if len(apps) == 0 {
 		return nil
 	}
-	content, err := readFile(settingsPath)
+	content, err := filesystem.ReadFile(settingsPath)
 	if err != nil {
 		return err
 	}
@@ -45,7 +47,7 @@ func registerDjangoApps(settingsPath string, apps []string) error {
 	}
 	appStr := formatDjangoApps(apps)
 	result := content[:endIndex] + appStr + content[endIndex:]
-	return writeFile(settingsPath, result)
+	return filesystem.WriteFile(settingsPath, result)
 }
 
 func findDjangoDatabasesBlock(content string) (int, int, error) {
@@ -96,7 +98,7 @@ func replaceDjangoSetting(content string, name string, replacement string) (stri
 }
 
 func configureDjangoEnv(settingsPath string) error {
-	settings, err := readFile(settingsPath)
+	settings, err := filesystem.ReadFile(settingsPath)
 	if err != nil {
 		return fmt.Errorf("failed to read settings.py: %w", err)
 	}
@@ -128,7 +130,7 @@ func configureDjangoEnv(settingsPath string) error {
 		return fmt.Errorf("failed to replace ALLOWED_HOSTS: %w", err)
 	}
 
-	if err := writeFile(settingsPath, updated); err != nil {
+	if err := filesystem.WriteFile(settingsPath, updated); err != nil {
 		return fmt.Errorf("failed to write settings.py: %w", err)
 	}
 
@@ -136,11 +138,11 @@ func configureDjangoEnv(settingsPath string) error {
 }
 
 func configureDjangoPostgres(settingsPath string) error {
-	settings, err := readFile(settingsPath)
+	settings, err := filesystem.ReadFile(settingsPath)
 	if err != nil {
 		return fmt.Errorf("failed to read settings.py: %w", err)
 	}
-	postgresTmpl, err := loadTemplate("templates/backend/python-django/postgres.py.tmpl")
+	postgresTmpl, err := templates.LoadTemplate("templates/backend/python-django/postgres.py.tmpl")
 	if err != nil {
 		return fmt.Errorf("failed to load postgres template: %w", err)
 	}
@@ -149,7 +151,7 @@ func configureDjangoPostgres(settingsPath string) error {
 		return fmt.Errorf("failed to replace DATABASES block: %w", err)
 	}
 
-	if err := writeFile(settingsPath, updated); err != nil {
+	if err := filesystem.WriteFile(settingsPath, updated); err != nil {
 		return fmt.Errorf("failed to write settings.py: %w", err)
 	}
 
@@ -157,18 +159,18 @@ func configureDjangoPostgres(settingsPath string) error {
 }
 
 func configureDjangoRedis(settingsPath string) error {
-	settings, err := readFile(settingsPath)
+	settings, err := filesystem.ReadFile(settingsPath)
 	if err != nil {
 		return fmt.Errorf("failed to read settings.py: %w", err)
 	}
 	if strings.Contains(settings, "CACHES = {") {
 		return errors.New("CACHES block already exists in settings.py")
 	}
-	redisTmpl, err := loadTemplate("templates/backend/python-django/redis.py.tmpl")
+	redisTmpl, err := templates.LoadTemplate("templates/backend/python-django/redis.py.tmpl")
 	if err != nil {
 		return fmt.Errorf("failed to load redis template: %w", err)
 	}
 	updated := strings.TrimRight(settings, "\n") + "\n\n" + redisTmpl
 
-	return writeFile(settingsPath, updated)
+	return filesystem.WriteFile(settingsPath, updated)
 }

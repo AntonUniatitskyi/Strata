@@ -3,10 +3,12 @@ package main
 import (
 	"fmt"
 	"path/filepath"
+	"strata/internal/config"
+	"strata/internal/templates"
 )
 
 type DjangoEnvData struct {
-	ProjectConfig
+	config.ProjectConfig
 	SecretKey  string
 	DBPassword string
 }
@@ -23,8 +25,8 @@ func generateDjangoEnv(ctx *GenerationContext) error {
 	backendDir := ctx.BackendPath()
 	envData := buildDjangoEnvData(ctx)
 
-	if ctx.Config.Mode == ModeBackend && ctx.Config.Docker {
-		if err := appendFromTemplate(
+	if ctx.Config.Mode == config.ModeBackend && ctx.Config.Docker {
+		if err := templates.AppendFromTemplate(
 			"templates/backend/python-django/.env.tmpl",
 			filepath.Join(backendDir, ".env"),
 			&envData,
@@ -32,7 +34,7 @@ func generateDjangoEnv(ctx *GenerationContext) error {
 			return fmt.Errorf("failed to append Django env: %w", err)
 		}
 
-		if err := appendFromTemplate(
+		if err := templates.AppendFromTemplate(
 			"templates/backend/python-django/.env.example.tmpl",
 			filepath.Join(backendDir, ".env.example"),
 			&ctx.Config,
@@ -43,7 +45,7 @@ func generateDjangoEnv(ctx *GenerationContext) error {
 		return nil
 	}
 
-	if err := generateFromTemplateWithMode(
+	if err := templates.GenerateFromTemplateWithMode(
 		"templates/backend/python-django/.env.tmpl",
 		filepath.Join(backendDir, ".env"),
 		&envData,
@@ -52,7 +54,7 @@ func generateDjangoEnv(ctx *GenerationContext) error {
 		return fmt.Errorf("failed to generate Django env: %w", err)
 	}
 
-	if err := generateFromTemplate(
+	if err := templates.GenerateFromTemplate(
 		"templates/backend/python-django/.env.example.tmpl",
 		filepath.Join(backendDir, ".env.example"),
 		&ctx.Config,

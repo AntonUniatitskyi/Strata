@@ -1,18 +1,17 @@
 package main
 
 import (
-	"errors"
 	"fmt"
 	"path/filepath"
 	"regexp"
 	"runtime"
+	"strata/internal/executor"
+	"strata/internal/filesystem"
 	"strings"
 )
 
-var venvNamePattern = regexp.MustCompile(`^\.?[a-zA-Z0-9_-]+$`)
-
 func createVenv(workDir string, pythonPath string, venvName string) error {
-	return runCommand(workDir, pythonPath, "-m", "venv", venvName)
+	return executor.RunCommand(workDir, pythonPath, "-m", "venv", venvName)
 }
 
 func venvPythonPath(workDir string, venvName string) (string, error) {
@@ -36,27 +35,15 @@ func installPythonPackages(workDir string, pythonPath string, packages ...string
 	}
 
 	args := append([]string{"-m", "pip", "install"}, packages...)
-	return runCommand(workDir, pythonPath, args...)
-}
-
-func (cfg PythonConfig) Validate() error {
-	if cfg.VenvName == "" {
-		return errors.New("venv name is required")
-	}
-
-	if !venvNamePattern.MatchString(cfg.VenvName) {
-		return fmt.Errorf("invalid venv name %q", cfg.VenvName)
-	}
-
-	return nil
+	return executor.RunCommand(workDir, pythonPath, args...)
 }
 
 func generateRequirements(workDir string, pythonPath string) error {
-	out, err := captureStdout(workDir, pythonPath, "-m", "pip", "freeze")
+	out, err := executor.CaptureStdout(workDir, pythonPath, "-m", "pip", "freeze")
 	if err != nil {
 		return fmt.Errorf("failed to freeze python dependencies: %w", err)
 	}
-	return writeFile(filepath.Join(workDir, "requirements.txt"), out+"\n")
+	return filesystem.WriteFile(filepath.Join(workDir, "requirements.txt"), out+"\n")
 }
 
 var pythonVersionPattern = regexp.MustCompile(`^Python\s+(\d+\.\d+)\.\d+$`)

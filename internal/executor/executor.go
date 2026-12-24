@@ -1,4 +1,4 @@
-package main
+package executor
 
 import (
 	"fmt"
@@ -7,12 +7,12 @@ import (
 	"strings"
 )
 
-func commandExists(name string) bool {
+func CommandExists(name string) bool {
 	_, err := exec.LookPath(name)
 	return err == nil
 }
 
-func runCommand(workDir string, name string, args ...string) error {
+func RunCommand(workDir string, name string, args ...string) error {
 	cmd := exec.Command(name, args...)
 	cmd.Dir = workDir
 	cmd.Stderr = os.Stderr
@@ -24,7 +24,7 @@ func runCommand(workDir string, name string, args ...string) error {
 	return nil
 }
 
-func captureCommand(workDir string, name string, args ...string) (string, error) {
+func CaptureCommand(workDir string, name string, args ...string) (string, error) {
 	cmd := exec.Command(name, args...)
 	cmd.Dir = workDir
 
@@ -37,7 +37,7 @@ func captureCommand(workDir string, name string, args ...string) (string, error)
 	return strings.TrimSpace(string(output)), nil
 }
 
-func findCommand(names ...string) (string, error) {
+func FindCommand(names ...string) (string, error) {
 	for _, name := range names {
 		path, err := exec.LookPath(name)
 		if err == nil {
@@ -47,7 +47,7 @@ func findCommand(names ...string) (string, error) {
 	return "", fmt.Errorf("none of the commands found: %v", names)
 }
 
-func captureStdout(workDir string, name string, args ...string) (string, error) {
+func CaptureStdout(workDir string, name string, args ...string) (string, error) {
 	cmd := exec.Command(name, args...)
 	cmd.Dir = workDir
 	cmd.Stderr = os.Stderr

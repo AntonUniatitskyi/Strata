@@ -3,6 +3,8 @@ package main
 import (
 	"fmt"
 	"os"
+	"strata/internal/config"
+	"strata/internal/environment"
 )
 
 func main() {
@@ -18,9 +20,9 @@ func main() {
 		os.Exit(1)
 	}
 
-	env := DetectEnvironment()
+	env := environment.DetectEnvironment()
 
-	cfg := ProjectConfig{
+	cfg := config.ProjectConfig{
 		Name:      "strata-demo",
 		Language:  "python",
 		Framework: "django",
@@ -28,19 +30,19 @@ func main() {
 		Docker:    true,
 		NixOS:     env.IsNixOS,
 		Addons:    []string{"postgres", "redis", "mongodb"},
-		Python: PythonConfig{
+		Python: config.PythonConfig{
 			VenvName: "env",
 		},
-		Django: DjangoConfig{
+		Django: config.DjangoConfig{
 			ModuleName: "core",
 			FlatLayout: true,
 			Apps:       []string{"users", "products", "orders"},
 			EnableDRF:  true,
 		},
-		Redis:    DefaultRedisConfig(),
-		Postgres: DefaultPostgresConfig(),
-		Mongo:    DefaultMongoConfig(),
-		Mode:     ModeBackend,
+		Redis:    config.DefaultRedisConfig(),
+		Postgres: config.DefaultPostgresConfig(),
+		Mongo:    config.DefaultMongoConfig(),
+		Mode:     config.ModeBackend,
 	}
 
 	if err := Generate(cfg, env, registry); err != nil {

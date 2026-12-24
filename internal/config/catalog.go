@@ -1,4 +1,4 @@
-package main
+package config
 
 import "slices"
 
@@ -13,10 +13,10 @@ var supportedFrameworks = map[string][]string{
 	"go":     {"chi", "gin"},
 }
 
-func getFrameworks(language string) []string {
+func GetFrameworks(language string) []string {
 	return slices.Clone(supportedFrameworks[language])
 }
 
-func isFrameworkSupported(language string, framework string) bool {
-	return slices.Contains(getFrameworks(language), framework)
+func IsFrameworkSupported(language string, framework string) bool {
+	return slices.Contains(GetFrameworks(language), framework)
 }

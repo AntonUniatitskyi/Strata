@@ -5,6 +5,7 @@ import (
 	"encoding/hex"
 	"errors"
 	"fmt"
+	"strata/internal/config"
 )
 
 type ProjectSecrets struct {
@@ -26,7 +27,7 @@ func generateSecret(size int) (string, error) {
 	return hex.EncodeToString(buf), nil
 }
 
-func generateProjectSecrets(cfg ProjectConfig) (ProjectSecrets, error) {
+func generateProjectSecrets(cfg config.ProjectConfig) (ProjectSecrets, error) {
 	secrets := ProjectSecrets{}
 	secretKey, err := generateSecret(32)
 	if err != nil {

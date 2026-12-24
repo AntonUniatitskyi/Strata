@@ -1,28 +1,30 @@
-package main
+package config
 
-import "fmt"
+import (
+	"fmt"
+)
 
-type MongoConfig struct {
+type PostgresConfig struct {
 	Version  string
 	Port     int
 	Database string
 	User     string
 }
 
-func DefaultMongoConfig() MongoConfig {
-	return MongoConfig{
-		Version:  "8.0",
-		Port:     27017,
+func DefaultPostgresConfig() PostgresConfig {
+	return PostgresConfig{
+		Version:  "17-alpine",
+		Port:     5432,
 		Database: "app",
-		User:     "admin",
+		User:     "postgres",
 	}
 }
 
-func (cfg MongoConfig) Validate() error {
+func (cfg PostgresConfig) Validate() error {
 	if err := validateImageTag(cfg.Version); err != nil {
 		return err
 	}
-	if err := validatePort(cfg.Port); err != nil {
+	if err := ValidatePort(cfg.Port); err != nil {
 		return err
 	}
 	if cfg.Database == "" {

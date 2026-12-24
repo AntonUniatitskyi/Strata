@@ -1,4 +1,4 @@
-package main
+package config
 
 type RedisConfig struct {
 	Version string
@@ -16,7 +16,7 @@ func (cfg RedisConfig) Validate() error {
 	if err := validateImageTag(cfg.Version); err != nil {
 		return err
 	}
-	if err := validatePort(cfg.Port); err != nil {
+	if err := ValidatePort(cfg.Port); err != nil {
 		return err
 	}
 	return nil

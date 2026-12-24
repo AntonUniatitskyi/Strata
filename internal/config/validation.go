@@ -1,15 +1,22 @@
-package main
+package config
 
-import "fmt"
+import (
+	"fmt"
+	"regexp"
+)
 
-func validatePort(port int) error {
+var dockerImageTagPattern = regexp.MustCompile(
+	`^[a-zA-Z0-9_][a-zA-Z0-9_.-]{0,127}$`,
+)
+
+func ValidatePort(port int) error {
 	if port < 1 || port > 65535 {
 		return fmt.Errorf("port must be between 1 and 65535, got %d", port)
 	}
 	return nil
 }
 
-func validatePortConflicts(cfg ProjectConfig) error {
+func ValidatePortConflicts(cfg ProjectConfig) error {
 	usedPorts := make(map[int]string)
 
 	if cfg.Docker {
@@ -42,5 +49,15 @@ func validatePortConflicts(cfg ProjectConfig) error {
 		usedPorts[port] = serviceName
 	}
 
+	return nil
+}
+
+func validateImageTag(tag string) error {
+	if tag == "" {
+		return fmt.Errorf("empty image tag")
+	}
+	if !dockerImageTagPattern.MatchString(tag) {
+		return fmt.Errorf("invalid image tag: %s", tag)
+	}
 	return nil
 }

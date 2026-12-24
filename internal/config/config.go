@@ -1,4 +1,4 @@
-package main
+package config
 
 import (
 	"errors"
@@ -6,10 +6,6 @@ import (
 	"regexp"
 	"slices"
 )
-
-type PythonConfig struct {
-	VenvName string
-}
 
 type ProjectConfig struct {
 	Name      string
@@ -70,10 +66,10 @@ func (cfg *ProjectConfig) Validate() error {
 	if _, ok := supportedFrameworks[cfg.Language]; !ok {
 		return fmt.Errorf("unsupported language: %s", cfg.Language)
 	}
-	if !isFrameworkSupported(cfg.Language, cfg.Framework) {
+	if !IsFrameworkSupported(cfg.Language, cfg.Framework) {
 		return fmt.Errorf("framework %s is not supported for %s", cfg.Framework, cfg.Language)
 	}
-	if err := validatePort(cfg.Port); err != nil {
+	if err := ValidatePort(cfg.Port); err != nil {
 		return err
 	}
 	seen := make(map[string]bool)
@@ -120,7 +116,7 @@ func (cfg *ProjectConfig) Validate() error {
 			}
 		}
 	}
-	if err := validatePortConflicts(*cfg); err != nil {
+	if err := ValidatePortConflicts(*cfg); err != nil {
 		return fmt.Errorf("failed to validate port conflicts: %w", err)
 	}
 	return nil

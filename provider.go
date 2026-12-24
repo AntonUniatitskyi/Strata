@@ -3,11 +3,13 @@ package main
 import (
 	"fmt"
 	"path/filepath"
+	"strata/internal/config"
+	"strata/internal/environment"
 )
 
 type GenerationContext struct {
-	Config      ProjectConfig
-	Environment EnvironmentInfo
+	Config      config.ProjectConfig
+	Environment environment.Info
 	ProjectPath string
 	Secrets     ProjectSecrets
 }
@@ -49,9 +51,9 @@ func (r *ProviderRegistry) Get(language, framework string) (Provider, error) {
 
 func (ctx *GenerationContext) BackendPath() string {
 	switch ctx.Config.Mode {
-	case ModeBackend:
+	case config.ModeBackend:
 		return ctx.ProjectPath
-	case ModeFullstack:
+	case config.ModeFullstack:
 		return filepath.Join(ctx.ProjectPath, "backend")
 	default:
 		return ""
@@ -60,9 +62,9 @@ func (ctx *GenerationContext) BackendPath() string {
 
 func (ctx *GenerationContext) FrontendPath() string {
 	switch ctx.Config.Mode {
-	case ModeFrontend:
+	case config.ModeFrontend:
 		return ctx.ProjectPath
-	case ModeFullstack:
+	case config.ModeFullstack:
 		return filepath.Join(ctx.ProjectPath, "frontend")
 	default:
 		return ""

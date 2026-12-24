@@ -3,9 +3,13 @@ package main
 import (
 	"errors"
 	"fmt"
+	"strata/internal/config"
+	"strata/internal/environment"
+	"strata/internal/filesystem"
+	"strata/internal/templates"
 )
 
-func Generate(cfg ProjectConfig, env EnvironmentInfo, registry *ProviderRegistry) (err error) {
+func Generate(cfg config.ProjectConfig, env environment.Info, registry *ProviderRegistry) (err error) {
 	if err := cfg.Validate(); err != nil {
 		return fmt.Errorf("failed to generate project: %w", err)
 	}
@@ -19,19 +23,19 @@ func Generate(cfg ProjectConfig, env EnvironmentInfo, registry *ProviderRegistry
 	}
 
 	projectPath := cfg.GetPath()
-	if err := createProjectDir(projectPath); err != nil {
+	if err := filesystem.CreateProjectDir(projectPath); err != nil {
 		return err
 	}
 
 	defer func() {
 		if err != nil {
-			if rollbackErr := removeProject(projectPath); rollbackErr != nil {
+			if rollbackErr := filesystem.RemoveProject(projectPath); rollbackErr != nil {
 				err = errors.Join(err, rollbackErr)
 			}
 		}
 	}()
 
-	if err := generateDirectory(
+	if err := templates.GenerateDirectory(
 		"templates/base",
 		projectPath,
 		cfg,
