@@ -8,19 +8,20 @@ import (
 )
 
 type ProjectConfig struct {
-	Name      string
-	Language  string
-	Framework string
-	Port      int
-	Docker    bool
-	NixOS     bool
-	Addons    []string
-	Python    PythonConfig
-	Django    DjangoConfig
-	Redis     RedisConfig
-	Postgres  PostgresConfig
-	Mongo     MongoConfig
-	Mode      ProjectMode
+	Name        string
+	Language    string
+	Framework   string
+	Port        int
+	Docker      bool
+	NixOS       bool
+	Addons      []string
+	Python      PythonConfig
+	Django      DjangoConfig
+	Redis       RedisConfig
+	Postgres    PostgresConfig
+	Mongo       MongoConfig
+	Mode        ProjectMode
+	Environment EnvironmentConfig
 }
 
 type ProjectMode string
@@ -103,6 +104,9 @@ func (cfg *ProjectConfig) Validate() error {
 		if err := cfg.Mongo.Validate(); err != nil {
 			return fmt.Errorf("invalid mongo config: %w", err)
 		}
+	}
+	if err := cfg.Environment.Validate(); err != nil {
+		return fmt.Errorf("invalid environment config: %w", err)
 	}
 
 	// Languages and frameworks
