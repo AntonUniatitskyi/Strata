@@ -7,6 +7,7 @@ import (
 	"strata/internal/environment"
 	"strata/internal/filesystem"
 	"strata/internal/infrastructure/compose"
+	"strata/internal/infrastructure/nix"
 	"strata/internal/provider"
 	"strata/internal/secrets"
 	"strata/internal/templates"
@@ -25,6 +26,11 @@ func Generate(cfg config.ProjectConfig, env environment.Info, registry *provider
 		return err
 	}
 
+	plan, err := environment.BuildPlan(cfg, env)
+	if err != nil {
+		return fmt.Errorf("failed to build environment plan: %w", err)
+	}
+	fmt.Printf("Environment plan: %+v\n", plan)
 	projectPath := cfg.GetPath()
 	if err := filesystem.CreateProjectDir(projectPath); err != nil {
 		return err
@@ -44,6 +50,17 @@ func Generate(cfg config.ProjectConfig, env environment.Info, registry *provider
 		cfg,
 	); err != nil {
 		return err
+	}
+
+	if plan.RequiresNix() {
+		if err := nix.GenerateShell(projectPath, plan.NixPackages); err != nil {
+			return err
+		}
+		if plan.UseDirenv {
+			if err := nix.GenerateEnvrc(projectPath); err != nil {
+				return err
+			}
+		}
 	}
 	projSec, err := secrets.Generate(cfg)
 	if err != nil {

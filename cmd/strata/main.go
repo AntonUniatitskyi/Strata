@@ -47,6 +47,13 @@ func main() {
 		Postgres: config.DefaultPostgresConfig(),
 		Mongo:    config.DefaultMongoConfig(),
 		Mode:     config.ModeBackend,
+		Environment: config.EnvironmentConfig{
+			ToolSources: map[string]config.ToolSource{
+				"python": config.SourceSystem,
+			},
+			NixPackages: []string{"gcc", "pkg-config"},
+			UseDirenv:   true,
+		},
 	}
 
 	if err := generator.Generate(cfg, env, registry); err != nil {

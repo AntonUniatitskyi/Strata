@@ -54,6 +54,11 @@ func BuildPlan(cfg config.ProjectConfig, env Info) (EnvironmentPlan, error) {
 			plan.NixPackages = append(plan.NixPackages, pkg)
 		}
 	}
+	for _, pkg := range plan.NixPackages {
+		if err := nix.ValidatePackageName(pkg); err != nil {
+			return EnvironmentPlan{}, err
+		}
+	}
 	if plan.RequiresNix() && !env.HasNix {
 		return EnvironmentPlan{}, fmt.Errorf(
 			"environment plan requires nix, but nix is not available",
