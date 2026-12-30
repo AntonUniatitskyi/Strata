@@ -71,6 +71,7 @@ func Generate(cfg config.ProjectConfig, env environment.Info, registry *provider
 		Environment: env,
 		ProjectPath: projectPath,
 		Secrets:     projSec,
+		Plan:        plan,
 	}
 
 	if cfg.Docker {

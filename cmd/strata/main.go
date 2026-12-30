@@ -49,10 +49,8 @@ func main() {
 		Mode:     config.ModeBackend,
 		Environment: config.EnvironmentConfig{
 			ToolSources: map[string]config.ToolSource{
-				"python": config.SourceSystem,
+				"python": config.SourceAuto,
 			},
-			NixPackages: []string{"gcc", "pkg-config"},
-			UseDirenv:   true,
 		},
 	}
 
@@ -60,4 +58,5 @@ func main() {
 		fmt.Fprintln(os.Stderr, err)
 		os.Exit(1)
 	}
+
 }

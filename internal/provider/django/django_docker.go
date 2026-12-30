@@ -15,8 +15,13 @@ type DjangoDockerData struct {
 	PythonVersion string
 }
 
-func buildDjangoDockerData(ctx *provider.GenerationContext) (DjangoDockerData, error) {
-	pythonVersion, err := python.ParseVersion(ctx.Environment.Tools["python"].Version)
+func buildDjangoDockerData(ctx *provider.GenerationContext, venvPython string) (DjangoDockerData, error) {
+	output, err := ctx.CaptureStdout(
+		ctx.BackendPath(),
+		venvPython,
+		"--version",
+	)
+	pythonVersion, err := python.ParseVersion(output)
 	if err != nil {
 		return DjangoDockerData{}, fmt.Errorf("failed to parse python version: %w", err)
 	}
@@ -27,8 +32,8 @@ func buildDjangoDockerData(ctx *provider.GenerationContext) (DjangoDockerData, e
 	}, nil
 }
 
-func generateDjangoDockerFiles(ctx *provider.GenerationContext) error {
-	data, err := buildDjangoDockerData(ctx)
+func generateDjangoDockerFiles(ctx *provider.GenerationContext, venvPython string) error {
+	data, err := buildDjangoDockerData(ctx, venvPython)
 	if err != nil {
 		return fmt.Errorf("failed to build Django Docker data: %w", err)
 	}

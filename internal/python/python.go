@@ -5,13 +5,17 @@ import (
 	"path/filepath"
 	"regexp"
 	"runtime"
-	"strata/internal/executor"
 	"strata/internal/filesystem"
 	"strings"
 )
 
-func CreateVenv(workDir string, pythonPath string, venvName string) error {
-	return executor.RunCommand(workDir, pythonPath, "-m", "venv", venvName)
+type CommandRunner interface {
+	RunCommand(workDir string, name string, args ...string) error
+	CaptureStdout(workDir string, name string, args ...string) (string, error)
+}
+
+func CreateVenv(runner CommandRunner, workDir string, pythonPath string, venvName string) error {
+	return runner.RunCommand(workDir, pythonPath, "-m", "venv", venvName)
 }
 
 func VenvPythonPath(workDir string, venvName string) (string, error) {
@@ -29,17 +33,17 @@ func VenvPythonPath(workDir string, venvName string) (string, error) {
 	return absPath, nil
 }
 
-func InstallPythonPackages(workDir string, pythonPath string, packages ...string) error {
+func InstallPythonPackages(runner CommandRunner, workDir string, pythonPath string, packages ...string) error {
 	if len(packages) == 0 {
 		return nil
 	}
 
 	args := append([]string{"-m", "pip", "install"}, packages...)
-	return executor.RunCommand(workDir, pythonPath, args...)
+	return runner.RunCommand(workDir, pythonPath, args...)
 }
 
-func GenerateRequirements(workDir string, pythonPath string) error {
-	out, err := executor.CaptureStdout(workDir, pythonPath, "-m", "pip", "freeze")
+func GenerateRequirements(runner CommandRunner, workDir string, pythonPath string) error {
+	out, err := runner.CaptureStdout(workDir, pythonPath, "-m", "pip", "freeze")
 	if err != nil {
 		return fmt.Errorf("failed to freeze python dependencies: %w", err)
 	}
